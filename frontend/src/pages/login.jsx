@@ -1,33 +1,70 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+
 function Login() {
-  const navigate = useNavigate()
-  const [formData, setFormData] = useState({ username: "", password: "" });
+  const location = useLocation();
 
-  function handleChange(e) {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  }
+  const [logindata, setLogindata] = useState({
+    username: "",
+    password: ""
+  });
 
-  function handleSubmit(e) {
+  const navigate = useNavigate();
+
+  function handlechange(e) {
     e.preventDefault();
-    alert("Login Successfully");
-    navigate("/dashboard",{
-      state:formData
-    })
-    console.log(formData);
+
+    setLogindata({
+      ...logindata,
+      [e.target.name]: e.target.value
+    });
   }
+
+  const formsubmit = (e) => {
+    e.preventDefault();
+
+    const registerdata = location.state;
+
+    console.log("Login data", logindata);
+    console.log("Register data", registerdata);
+
+    if (
+      registerdata &&
+      logindata.username === registerdata.name &&
+      logindata.password === registerdata.password
+    ) {
+      console.log("if success");
+
+      navigate("/dashboard", {
+        state: logindata
+      });
+    } else {
+      console.log("Invalid credentials");
+    }
+  };
 
   return (
-    <div>
-      <h1>Login Page</h1>
-      <form onSubmit={handleSubmit}>
-        <input type="text" name="username" placeholder="Enter Username" value={formData.username} onChange={handleChange} required />
-        <br />
-        <input type="password" name="password" placeholder="Enter Password" value={formData.password} onChange={handleChange} required />
-        <br />
-        <button type="submit">Login</button>
+    <>
+      <form onSubmit={formsubmit}>
+        <input
+          type="text"
+          placeholder="Enter your username"
+          required
+          name="username"
+          onChange={handlechange}
+        />
+
+        <input
+          type="password"
+          placeholder="Enter your password"
+          required
+          name="password"
+          onChange={handlechange}
+        />
+
+        <button type="submit">Submit</button>
       </form>
-    </div>
+    </>
   );
 }
 
