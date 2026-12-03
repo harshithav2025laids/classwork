@@ -7,7 +7,7 @@ const connectDB = require("./config/db");
 dotenv.config();
 
 const app = express();
-
+const authruotes = require("./routes/authRouter")
 app.use(cors());
 app.use(express.json());
 
@@ -17,14 +17,7 @@ app.get("/", (req, res) => {
     res.send("Backend is running");
 });
 
-app.post("/api/users/register", (req, res) => {
-    console.log("Register data", req.body);
-
-    res.json({
-        message: "Registration successful",
-        data: req.body
-    });
-});
+app.use("/api/auth", authruotes )
 
 app.listen(5000, () => {
     console.log("Server running on port 5000");

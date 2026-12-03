@@ -1,71 +1,82 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import API from "../components/api";
 
 function Login() {
-  const location = useLocation();
+    const navigate = useNavigate();
 
-  const [logindata, setLogindata] = useState({
-    username: "",
-    password: ""
-  });
-
-  const navigate = useNavigate();
-
-  function handlechange(e) {
-    e.preventDefault();
-
-    setLogindata({
-      ...logindata,
-      [e.target.name]: e.target.value
+    const [logindata, setLogindata] = useState({
+        email: "",
+        password: ""
     });
-  }
 
-  const formsubmit = (e) => {
-    e.preventDefault();
-
-    const registerdata = location.state;
-
-    console.log("Login data", logindata);
-    console.log("Register data", registerdata);
-
-    if (
-      registerdata &&
-      logindata.username === registerdata.name &&
-      logindata.password === registerdata.password
-    ) {
-      console.log("if success");
-
-      navigate("/dashboard", {
-        state: logindata
-      });
-    } else {
-      console.log("Invalid credentials");
+    function handlechange(e) {
+        setLogindata({
+            ...logindata,
+            [e.target.name]: e.target.value
+        });
     }
-  };
 
-  return (
-    <>
-      <form onSubmit={formsubmit}>
-        <input
-          type="text"
-          placeholder="Enter your username"
-          required
-          name="username"
-          onChange={handlechange}
-        />
+    const formsubmit = async (e) => {
+        e.preventDefault();
 
-        <input
-          type="password"
-          placeholder="Enter your password"
-          required
-          name="password"
-          onChange={handlechange}
-        />
+        try {
+            const response = await API.post(
+                "/api/auth/login",
+                logindata
+            );
 
-        <button type="submit">Submit</button>
-      </form>
-    </>
-  );
+            console.log("Login response", response.data);
+
+            if (response.data.success === true) {
+                alert("Login Successfully");
+
+                navigate("/dashboard", {
+                    state: response.data.ldata
+                });
+            } else {
+                alert(response.data.message);
+            }
+
+        } catch (error) {
+            console.log(error.response?.data);
+
+            alert(
+                error.response?.data?.message ||
+                "Invalid credentials"
+            );
+        }
+    };
+
+    return (
+        <>
+            <form onSubmit={formsubmit}>
+
+                <input
+                    type="email"
+                    placeholder="Enter your email"
+                    required
+                    name="email"
+                    value={logindata.email}
+                    onChange={handlechange}
+                />
+
+                <input
+                    type="password"
+                    placeholder="Enter your password"
+                    required
+                    name="password"
+                    value={logindata.password}
+                    onChange={handlechange}
+                />
+
+                <button type="submit">
+                    Submit
+                </button>
+
+            </form>
+        </>
+    );
 }
 
 export default Login;
