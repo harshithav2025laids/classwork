@@ -1,4 +1,6 @@
 
+const User = require("../models/user");
+
 const getUsers = async (req, res) => {
     try {
         const users = await User.find().select("-password");
@@ -16,7 +18,6 @@ const getUsers = async (req, res) => {
         });
     }
 };
-
 
 const getUserById = async (req, res) => {
     try {
@@ -42,7 +43,6 @@ const getUserById = async (req, res) => {
         });
     }
 };
-
 
 module.exports = {
     getUsers,
