@@ -3,7 +3,6 @@ const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-
 const registerUser = async (req, res) => {
     try {
         const { name, email, password, age } = req.body;
@@ -13,8 +12,7 @@ const registerUser = async (req, res) => {
         if (existinguser) {
             return res.status(409).json({
                 success: false,
-                message: "Email already exist",
-                data: email
+                message: "Email already exist"
             });
         }
 
@@ -29,26 +27,13 @@ const registerUser = async (req, res) => {
 
         await data.save();
 
-        return res.status(200).json({
+        return res.status(201).json({
             success: true,
             message: "Data stored successfully"
         });
 
     } catch (error) {
-
-        if (error.name === "ValidationError") {
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
-        }
-
-        if (error.code === 11000) {
-            return res.status(400).json({
-                success: false,
-                message: "Email already existed"
-            });
-        }
+        console.log(error);
 
         return res.status(500).json({
             success: false,
@@ -57,16 +42,11 @@ const registerUser = async (req, res) => {
     }
 };
 
-
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        console.log("Login email:", email);
-
         const user = await User.findOne({ email });
-
-        console.log("User found:", user ? "Yes" : "No");
 
         if (!user) {
             return res.status(400).json({
@@ -80,13 +60,15 @@ const loginUser = async (req, res) => {
             user.password
         );
 
-        console.log("Password matched:", validpassword);
-
         if (!validpassword) {
             return res.status(400).json({
                 success: false,
                 message: "Password not matched"
             });
+        }
+
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is missing");
         }
 
         const token = jwt.sign(
@@ -113,7 +95,7 @@ const loginUser = async (req, res) => {
         });
 
     } catch (error) {
-        console.log("Login error:", error);
+        console.log("Login error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -121,7 +103,6 @@ const loginUser = async (req, res) => {
         });
     }
 };
-
 
 module.exports = {
     registerUser,
