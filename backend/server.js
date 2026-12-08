@@ -1,34 +1,47 @@
+const express = require("express")
+const cors = require("cors")
 
-const express = require("express");
-const cors = require("cors");
-const connectDB = require("./config/db");
-const dotenv = require("dotenv");
 
-dotenv.config();
-connectDB();
+const connectDB = require("./config/db")
+const dotenv = require("dotenv")
+dotenv.config()
+connectDB()
 
-const authRouter = require("./routes/authRouter");
-const userRoutes = require("./routes/userRoutes");
+const authRoutes = require("./routes/authRoutes")
+const userRoutes = require("./routes/userRoutes")
 
-const errorhandlemiddleware = require("./middleware/errorhandlingmiddleware");
+const errormiddleware = require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware");
+const app = express()
 
-const app = express();
 
-app.use(cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true
-}));
+const allowedorigins = [
+    "http://localhost:5173",
 
-app.use(express.json());
-app.use(limiter);
+]
 
-app.use("/api/users", userRoutes);
-app.use("/api/auth", authRouter);
+const corsOptions = {
+    origin: function(origin, callback){
+        if(!origin){
+            return callback(null, true)
+        }
+        if(allowedorigins.includes(origin)){
+            callback(null, true);
+        }else{
+            callback(new Error("Not allowed by CORS"))
+        }
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    allowedHeader: ["Content-type","Authorization"]
+}
+app.use(cors(corsOptions))
+app.use(express.json())
 
-app.use(errorhandlemiddleware);
 
-app.listen(5001, () => {
-    console.log("Server is running on port 5001");
-});
+app.use(limiter)
+app.use("/api/auth", authRoutes);
+app.use("/api/users",limiter, userRoutes);
+app.use(errormiddleware)
+app.listen(5001,()=>{
+    console.log("Server is running on port 5001")
+})

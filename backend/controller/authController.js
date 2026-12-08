@@ -1,110 +1,116 @@
+const User = require("../models/user")
+const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
+const dotenv = require("dotenv")
+dotenv.config()
 
-const User = require("../models/user");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const registerUser = async(req, res) =>{
+    try{
+        const { name, email, password, age} = req.body
 
-const registerUser = async (req, res) => {
-    try {
-        const { name, email, password, age } = req.body;
+        // if(!name || !email || !password || !age){
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: "all fields are required"
+        //     })
+        // }
 
-        const existinguser = await User.findOne({ email });
-
-        if (existinguser) {
+        const existinguser = await User.findOne({email})
+        console.log(existinguser)
+        if(existinguser){
             return res.status(409).json({
                 success: false,
-                message: "Email already exist"
-            });
+                message: "user already exists",
+                data: email
+            })
         }
 
-        const hashedpassword = await bcrypt.hash(password, 10);
-
+        const hasedpassword = await bcrypt.hash(password, 10);
         const data = new User({
             name,
             email,
-            password: hashedpassword,
+            password: hasedpassword,
             age
-        });
+        })
+        console.log(data)
+        await data.save()
+        console.log("after save")
 
-        await data.save();
-
-        return res.status(201).json({
+        res.status(200).json({
             success: true,
-            message: "Data stored successfully"
-        });
+            message: "Data stored successfully",
+            data: data
+        })
 
-    } catch (error) {
-        console.log(error);
+    }catch(error){
 
-        return res.status(500).json({
-            success: false,
-            message: "Registration failed"
-        });
-    }
-};
-
-const loginUser = async (req, res) => {
-    try {
-        const { email, password } = req.body;
-
-        const user = await User.findOne({ email });
-
-        if (!user) {
+        if(error.message === "validationError"){
             return res.status(400).json({
                 success: false,
-                message: "User not found"
-            });
+                message: error.message
+            })
         }
 
-        const validpassword = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!validpassword) {
-            return res.status(400).json({
+        if(error.code === 11000){
+            return res.status(409).json({
                 success: false,
-                message: "Password not matched"
-            });
+                message: "Email already exists"
+            })
         }
 
-        if (!process.env.JWT_SECRET) {
-            throw new Error("JWT_SECRET is missing");
-        }
-
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role || "user"
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: "1d"
-            }
-        );
-
-        return res.status(200).json({
-            success: true,
-            message: "Login Successfully",
-            token: token,
-            ldata: {
-                name: user.name,
-                email: user.email,
-                id: user._id,
-                age: user.age
-            }
-        });
-
-    } catch (error) {
-        console.log("Login error:", error.message);
-
-        return res.status(500).json({
-            success: false,
-            message: "Login failed"
-        });
+        next(error)
     }
-};
+}
 
-module.exports = {
-    registerUser,
-    loginUser
-};
+
+const loginUser = async(req,res) => {
+    try{
+        const {email, password} = req.body;
+    const user = await User.findOne({email})
+    if(!user){
+        return res.status(400).json({
+            success: false,
+            message: "no user id found"
+        })
+    }
+
+    const validpassword = await bcrypt.compare(
+        password, user.password
+    )
+
+    if(!validpassword){
+        return res.status(400).json({
+            success: false,
+            message: "password is wrong"
+        })
+    }
+    const token = jwt.sign(
+        {
+            id: user._id,
+            role: user.role
+        },
+        process.env.JWT_SECRET,{
+            expiresIn: "1d"
+        }
+    )
+    console.log(token)
+
+    res.status(200).json({
+        success: true,
+        message: "login success",
+        token: token,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            age: user.age
+        }
+    })
+    } catch(error){
+        next(error)
+    }
+}
+
+
+
+module.exports = {registerUser, loginUser}
