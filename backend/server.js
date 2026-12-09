@@ -1,47 +1,55 @@
-const express = require("express")
-const cors = require("cors")
 
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
 
-const connectDB = require("./config/db")
-const dotenv = require("dotenv")
-dotenv.config()
-connectDB()
+dotenv.config();
 
-const authRoutes = require("./routes/authRoutes")
-const userRoutes = require("./routes/userRoutes")
+const connectDB = require("./config/db");
 
-const errormiddleware = require("./middleware/errorhandlingmiddleware")
+const authRoutes = require("./routes/authRouter");
+const userRoutes = require("./routes/userRoutes");
+
+const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const limiter = require("./middleware/ratelimitmiddleware");
-const app = express()
 
+const app = express();
 
+// Database connection
+connectDB();
+
+// Allowed frontend origins
 const allowedorigins = [
-    "http://localhost:5173",
-
-]
+    "http://localhost:5173"
+    "https://classwork-a1qi.vercel.app"
+];
 
 const corsOptions = {
-    origin: function(origin, callback){
-        if(!origin){
-            return callback(null, true)
-        }
-        if(allowedorigins.includes(origin)){
+    origin: function (origin, callback) {
+        if (!origin || allowedorigins.includes(origin)) {
             callback(null, true);
-        }else{
-            callback(new Error("Not allowed by CORS"))
+        } else {
+            callback(new Error("Not allowed by CORS"));
         }
     },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-    allowedHeader: ["Content-type","Authorization"]
-}
-app.use(cors(corsOptions))
-app.use(express.json())
+    allowedHeaders: ["Content-Type", "Authorization"]
+};
 
+// Middleware
+app.use(cors(corsOptions));
+app.use(express.json());
 
-app.use(limiter)
+app.use(limiter);
+
+// Routes
 app.use("/api/auth", authRoutes);
-app.use("/api/users",limiter, userRoutes);
-app.use(errormiddleware)
-app.listen(5001,()=>{
-    console.log("Server is running on port 5001")
-})
+app.use("/api/users", userRoutes);
+
+// Error middleware
+app.use(errormiddleware);
+
+// Server
+app.listen(5001, () => {
+    console.log("Server is running on port 5001");
+});
