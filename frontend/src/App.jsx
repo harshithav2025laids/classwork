@@ -6,6 +6,7 @@ import Login from "./pages/login";
 import Tasks from "./pages/tasks";
 import Dashboard from "./pages/dashboard";
 import Register from "./pages/register";
+import Profile from "./pages/profile";
 
 import Admin from "./pages/admin/adminlayout";
 import Adashboard from "./pages/admin/adashboard";
@@ -18,8 +19,10 @@ function App() {
       <Route path="/" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/projects" element={<Projects />} />
+      <Route path="/task" element={<Tasks />} />
       <Route path="/tasks" element={<Tasks />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/profile" element={<Profile />} />
 
       <Route path="/admin" element={<Admin />}>
         <Route path="adashboard" element={<Adashboard />} />

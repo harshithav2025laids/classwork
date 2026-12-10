@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../components/api";
@@ -26,20 +27,44 @@ function Login() {
                 logindata
             );
 
-            console.log("Login response", response.data);
+            console.log("Login response:", response.data);
 
             if (response.data.success === true) {
+
+                const user = response.data.user;
+                const token = response.data.token;
+
+                if (!token) {
+                    alert("Token not received from backend!");
+                    return;
+                }
+
+                localStorage.setItem("token", token);
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify(user)
+                );
+
+                console.log(
+                    "Saved Token:",
+                    localStorage.getItem("token")
+                );
+
                 alert("Login Successfully");
 
                 navigate("/dashboard", {
-                    state: response.data.ldata
+                    state: user
                 });
+
             } else {
                 alert(response.data.message);
             }
 
         } catch (error) {
-            console.log(error.response?.data);
+            console.log(
+                "Login Error:",
+                error.response?.data || error
+            );
 
             alert(
                 error.response?.data?.message ||
@@ -49,7 +74,9 @@ function Login() {
     };
 
     return (
-        <>
+        <div>
+            <h2>Login</h2>
+
             <form onSubmit={formsubmit}>
 
                 <input
@@ -61,6 +88,8 @@ function Login() {
                     onChange={handlechange}
                 />
 
+                <br /><br />
+
                 <input
                     type="password"
                     placeholder="Enter your password"
@@ -70,12 +99,14 @@ function Login() {
                     onChange={handlechange}
                 />
 
+                <br /><br />
+
                 <button type="submit">
                     Submit
                 </button>
 
             </form>
-        </>
+        </div>
     );
 }
 

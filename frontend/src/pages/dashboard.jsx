@@ -1,25 +1,44 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom"
-import API from '../components/api'
 
-function Dashboard(){
+import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+function Dashboard() {
     const location = useLocation();
-    const [userdata, setUserdata] = useState("");
-    
-    useEffect(()=>{
-       setUserdata(location.state)
-    },[]) 
-    
-    const checkendpoint = async ()=>{
-        //const response = await API.post("/api/user/register");
-        //console.log(response.data,response.message);
+    const navigate = useNavigate();
+
+    const [userdata, setUserdata] = useState(null);
+
+    useEffect(() => {
+        if (location.state) {
+            setUserdata(location.state);
+        } else {
+            const savedUser = localStorage.getItem("user");
+            if (savedUser) {
+                setUserdata(JSON.parse(savedUser));
+            }
+        }
+    }, [location.state]);
+
+    if (!userdata) {
+        return <div>User details loading...</div>;
     }
 
-    return(
-    <>
-    <div>{userdata.email}</div>
-    <div>{userdata.password}</div>
-    <button onClick={checkendpoint}>button</button></>
-    ); 
+    return (
+        <>
+            <h2>Dashboard</h2>
+
+            <div>Name: {userdata.name}</div>
+            <div>Email: {userdata.email}</div>
+
+            <button onClick={() => navigate("/profile")}>
+                My Profile
+            </button>
+
+            <button onClick={() => navigate("/login")}>
+                Logout
+            </button>
+        </>
+    );
 }
+
 export default Dashboard;

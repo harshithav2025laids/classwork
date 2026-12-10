@@ -9,6 +9,7 @@ const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRouter");
 const userRoutes = require("./routes/userRoutes");
+const taskRoutes = require("./routes/taskroutes");
 
 const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const limiter = require("./middleware/ratelimitmiddleware");
@@ -20,7 +21,7 @@ connectDB();
 
 // Allowed frontend origins
 const allowedorigins = [
-    "http://localhost:5173"
+    "http://localhost:5173",
     "https://classwork-a1qi.vercel.app"
 ];
 
@@ -45,6 +46,7 @@ app.use(limiter);
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/tasks", taskRoutes);
 
 // Error middleware
 app.use(errormiddleware);

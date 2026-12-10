@@ -4,7 +4,6 @@ const User = require("../models/user");
 
 const authmiddleware = async (req, res, next) => {
     try {
-
         const authheader = req.headers.authorization;
 
         if (!authheader || !authheader.startsWith("Bearer ")) {
@@ -16,10 +15,21 @@ const authmiddleware = async (req, res, next) => {
 
         const token = authheader.split(" ")[1];
 
+        if (!process.env.JWT_SECRET) {
+            console.log("JWT_SECRET is missing in .env");
+
+            return res.status(500).json({
+                success: false,
+                message: "JWT configuration missing"
+            });
+        }
+
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
+
+        console.log("Decoded Token:", decoded);
 
         const user = await User.findById(decoded.id)
             .select("_id role");
@@ -39,20 +49,9 @@ const authmiddleware = async (req, res, next) => {
         next();
 
     } catch (error) {
+        console.log("Authentication Error:", error);
 
-        console.log("Authentication Error:", error.message);
-
-        if (
-            error.name === "TokenExpiredError" ||
-            error.name === "JsonWebTokenError"
-        ) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid or Expired Token"
-            });
-        }
-
-        return res.status(500).json({
+        return res.status(401).json({
             success: false,
             message: "Authentication failed"
         });
