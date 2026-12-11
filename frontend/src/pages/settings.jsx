@@ -32,7 +32,7 @@ function Settings() {
         }
     }
 
-    async function updateProfile(e) {
+    async function updateProfile(e)...API. {
         e.preventDefault();
 
         try {
