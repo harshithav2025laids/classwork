@@ -10,6 +10,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRouter");
 const userRoutes = require("./routes/userRoutes");
 const taskRoutes = require("./routes/taskroutes");
+const projectRoutes = require("./routes/projectRoutes");
 
 const errormiddleware = require("./middleware/errorhandlingmiddleware");
 const limiter = require("./middleware/ratelimitmiddleware");
@@ -47,6 +48,7 @@ app.use(limiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/projects", projectRoutes);
 
 // Error middleware
 app.use(errormiddleware);

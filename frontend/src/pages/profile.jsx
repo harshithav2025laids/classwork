@@ -9,12 +9,30 @@ function Profile() {
     const [user, setUser] = useState(null);
 
     useEffect(() => {
-        const savedUser = localStorage.getItem("user");
-
-        if (savedUser) {
-            setUser(JSON.parse(savedUser));
-        }
+        getProfile();
     }, []);
+
+    async function getProfile() {
+        try {
+            const token = localStorage.getItem("token");
+
+            const response = await API.get(
+                "/api/users/profile",
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            setUser(response.data.user);
+            setPhotoUrl(response.data.user.profilePhotoUrl || "");
+
+        } catch (error) {
+            console.log(error.response?.data || error);
+            setMessage("Unable to load profile");
+        }
+    }
 
     async function handleUpload(e) {
         e.preventDefault();
@@ -40,10 +58,10 @@ function Profile() {
                 }
             );
 
-            console.log(response.data);
-
             setPhotoUrl(response.data.photoUrl);
             setMessage("Photo uploaded successfully!");
+
+            getProfile();
 
         } catch (error) {
             console.log(error.response?.data || error);
@@ -63,27 +81,23 @@ function Profile() {
             )}
 
             {photoUrl && (
-                <div>
-                    <img
-                        src={photoUrl}
-                        alt="Profile"
-                        width="150"
-                        height="150"
-                        style={{
-                            borderRadius: "50%",
-                            objectFit: "cover"
-                        }}
-                    />
-                </div>
+                <img
+                    src={photoUrl}
+                    alt="Profile"
+                    width="150"
+                    height="150"
+                    style={{
+                        borderRadius: "50%",
+                        objectFit: "cover"
+                    }}
+                />
             )}
 
             <form onSubmit={handleUpload}>
                 <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) =>
-                        setPhoto(e.target.files[0])
-                    }
+                    onChange={(e) => setPhoto(e.target.files[0])}
                 />
 
                 <button type="submit">

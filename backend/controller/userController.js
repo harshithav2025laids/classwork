@@ -19,8 +19,28 @@ const getUsers = async (req, res, next) => {
 // Get user by ID
 const getUserById = async (req, res, next) => {
     try {
-        const user = await User.findById(req.params.id)
-            .select("-password");
+        const user = await User.findById(req.params.id).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get logged-in user profile
+const getMyProfile = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user.id).select("-password");
 
         if (!user) {
             return res.status(404).json({
@@ -88,7 +108,6 @@ const uploadProfilePhoto = async (req, res, next) => {
             });
         }
 
-        // Upload image to Cloudinary
         const uploadResult = await new Promise((resolve, reject) => {
             const stream = cloudinary.uploader.upload_stream(
                 {
@@ -107,14 +126,10 @@ const uploadProfilePhoto = async (req, res, next) => {
             stream.end(req.file.buffer);
         });
 
-        // Delete old photo
         if (user.profilePhotoKey) {
-            await cloudinary.uploader.destroy(
-                user.profilePhotoKey
-            );
+            await cloudinary.uploader.destroy(user.profilePhotoKey);
         }
 
-        // Save photo details in MongoDB
         user.profilePhotoKey = uploadResult.public_id;
         user.profilePhotoUrl = uploadResult.secure_url;
 
@@ -135,6 +150,7 @@ const uploadProfilePhoto = async (req, res, next) => {
 module.exports = {
     getUsers,
     getUserById,
+    getMyProfile,
     updateuserprofile,
     uploadProfilePhoto
 };
